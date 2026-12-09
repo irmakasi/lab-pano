@@ -142,6 +142,9 @@ textarea.nt{width:100%;min-height:62px;border:1px solid #F5C9A8;background:var(-
 .gate{max-width:520px;margin:70px auto;padding:0 16px;text-align:center}
 .gate h2{font-size:18px}
 .gate p{color:var(--muted)}
+.kod{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.kod input{flex:1;min-width:220px;max-width:320px;border:2px solid var(--orange);background:var(--input);border-radius:3px;padding:9px 12px;font-size:14px}
+.loading small{display:block;margin-top:8px;color:var(--muted)}
 .loading{padding:60px 0;text-align:center;color:var(--muted)}
 footer{color:var(--soft);font-size:11px;padding:30px 0 40px}
 @media (max-width:980px){
@@ -306,9 +309,18 @@ footer{color:var(--soft);font-size:11px;padding:30px 0 40px}
 </div>
 
 <div class="loading" id="yukleniyor">Pano yükleniyor…</div>
+<script>
+setTimeout(function () {
+  var y = document.getElementById('yukleniyor');
+  if (y && !y.hidden) y.innerHTML = 'Pano açılamadı.<small>Tarayıcı çok eski olabilir: Chrome, Edge ya da Firefox\'un güncel sürümüyle deneyin. '
+    + 'Ya da şirket ağı veritabanı adresini (supabase.co) engelliyor olabilir: telefonda mobil veriyle açmayı deneyin; açılıyorsa BT\'den kutcdtyvygzturzcbvqk.supabase.co adresine izin isteyin.</small>';
+}, 12000);
+</script>
 <div class="gate" id="kapi" hidden>
   <h2 id="kapiBaslik">Bu pano bağlantıyla açılır</h2>
-  <p id="kapiMetin">Size gönderilen linki kullanın. Linkin sonundaki <b>#k=…</b> kısmı panonun anahtarıdır.</p>
+  <p id="kapiMetin">Size gönderilen linkin tamamını kullanın. Linkin sonundaki <b>#k=…</b> kısmı panonun anahtarıdır.</p>
+  <p>Link açılmıyorsa size verilen erişim kodunu ya da linkin tamamını buraya yapıştırın:</p>
+  <form class="kod" id="kodForm"><input id="kodGir" placeholder="Erişim kodu ya da link" autocomplete="off" spellcheck="false" aria-label="Erişim kodu"><button class="btn" type="submit">Aç</button></form>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -368,7 +380,7 @@ async function rpc(fn, govde) {
   let r;
   try {
     r = await fetch(`${DB.rest}/rpc/${fn}`, { method:'POST', headers:{ apikey:DB.key, 'Content-Type':'application/json' }, body:JSON.stringify(govde) });
-  } catch (e) { const h = new Error('Veritabanına ulaşılamadı. İnternet bağlantısını kontrol edin.'); h.ag = true; throw h; }
+  } catch (e) { const h = new Error('Veritabanına ulaşılamadı. İnternet bağlantısını kontrol edin; şirket ağındaysanız ağ, veritabanı adresini (supabase.co) engelliyor olabilir. Telefonda mobil veriyle açmayı deneyin.'); h.ag = true; throw h; }
   let j = null; try { j = await r.json(); } catch (e) {}
   if (!r.ok) { const h = new Error((j && j.message) || ('Sunucu hatası (' + r.status + ')')); h.durum = r.status; throw h; }
   return j;
@@ -818,12 +830,19 @@ function ciz_sekme() {
 function ciz_hepsi() { ustBar(); ciz_sekme(); if (ROL === 'duzenle') girisOzet(); }
 
 function anahtarAl() {
-  const mm = location.hash.match(/(?:^#|&)k=([A-Za-z0-9_-]{16,200})/);
+  const mm = location.hash.match(/(?:^#|&)k=([A-Za-z0-9_-]{16,200})/) || location.search.match(/[?&]k=([A-Za-z0-9_-]{16,200})/);
   return { k:mm ? mm[1] : lsAl(SAKLA), linkten:!!mm };
+}
+function kodGir(e) {
+  e.preventDefault();
+  const v = $('kodGir').value.trim(), mm = v.match(/k=([A-Za-z0-9_-]{16,200})/) || v.match(/^([A-Za-z0-9_-]{16,200})$/);
+  if (!mm) { toast('Kod tanınmadı: kodu ya da linkin tamamını yapıştırın', true); return; }
+  location.replace(location.pathname + '#k=' + mm[1]); location.reload();
 }
 function kapi(baslik, metin) { $('yukleniyor').hidden = true; $('app').hidden = true; $('kapi').hidden = false; if (baslik) $('kapiBaslik').textContent = baslik; if (metin) $('kapiMetin').innerHTML = metin; }
 
 async function basla() {
+  $('kodForm').onsubmit = kodGir;
   const { k, linkten } = anahtarAl();
   if (!k) { kapi(); return; }
   ANAHTAR = k;
@@ -834,7 +853,7 @@ async function basla() {
     return;
   }
   lsYaz(SAKLA, k);
-  if (ROL === 'duzenle' && linkten) history.replaceState(null, '', location.pathname + location.search);   // düzenleme anahtarı adres çubuğunda kalmasın
+  if (ROL === 'duzenle' && linkten) history.replaceState(null, '', location.pathname);   // düzenleme anahtarı adres çubuğunda kalmasın
   const sonA = [...A.keys()].sort().pop();
   SEC.hafta = sonA || HAFTALAR[0] || null;
   $('yukleniyor').hidden = true; $('app').hidden = false;
