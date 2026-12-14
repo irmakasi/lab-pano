@@ -59,6 +59,10 @@ create table if not exists pano.cihaz_hafta (
   km_a       int check (km_a between 0 and 99999),
   kp_e       int check (kp_e between 0 and 99999),
   kp_a       int check (kp_a between 0 and 99999),
+  tm_e       int check (tm_e between 0 and 99999),   -- haftalık toplam muadil (o hafta çalışılması gereken)
+  tm_a       int check (tm_a between 0 and 99999),
+  cm_e       int check (cm_e between 0 and 99999),   -- çalışılan muadil; boşsa pano kişilerin çıkan muadilini kullanır
+  cm_a       int check (cm_a between 0 and 99999),
   cihaz_notu text check (char_length(cihaz_notu) <= 2000),
   is_notu    text check (char_length(is_notu) <= 2000),
   guncellendi timestamptz not null default now()
@@ -169,7 +173,7 @@ begin
   return jsonb_build_object('hafta', h, 'yazilan', n, 'silinen', sil);
 end $$;
 
--- p_veri: {"durum":{"1":"+","2":"-"},"km_e":10,"km_a":2,"kp_e":3,"kp_a":0,"cihaz_notu":"...","is_notu":"..."}
+-- p_veri: {"durum":{"1":"+","2":"-"},"km_e":10,"km_a":2,"kp_e":3,"kp_a":0,"tm_e":40,"tm_a":8,"cm_e":null,"cm_a":null,"cihaz_notu":"...","is_notu":"..."}
 -- Tamamen boş gönderilirse o haftanın kaydı silinir.
 create or replace function public.cihaz_kaydet(k text, p_hafta date, p_veri jsonb) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
@@ -186,16 +190,24 @@ begin
   where e.key ~ '^[0-9]{1,2}$' and e.value #>> '{}' in ('+', '-');
   bos := d = '{}'::jsonb and pano.tam(p_veri -> 'km_e') is null and pano.tam(p_veri -> 'km_a') is null
          and pano.tam(p_veri -> 'kp_e') is null and pano.tam(p_veri -> 'kp_a') is null
+         and pano.tam(p_veri -> 'tm_e') is null and pano.tam(p_veri -> 'tm_a') is null
+         and pano.tam(p_veri -> 'cm_e') is null and pano.tam(p_veri -> 'cm_a') is null
          and pano.metin(p_veri -> 'cihaz_notu') is null and pano.metin(p_veri -> 'is_notu') is null;
   if bos then
     delete from pano.cihaz_hafta where hafta = h;
     return jsonb_build_object('hafta', h, 'silindi', true);
   end if;
-  insert into pano.cihaz_hafta as c (hafta, durum, km_e, km_a, kp_e, kp_a, cihaz_notu, is_notu, guncellendi)
+  insert into pano.cihaz_hafta as c (hafta, durum, km_e, km_a, kp_e, kp_a, tm_e, tm_a, cm_e, cm_a, cihaz_notu, is_notu, guncellendi)
   values (h, d, pano.tam(p_veri -> 'km_e'), pano.tam(p_veri -> 'km_a'), pano.tam(p_veri -> 'kp_e'), pano.tam(p_veri -> 'kp_a'),
+          pano.tam(p_veri -> 'tm_e'), pano.tam(p_veri -> 'tm_a'), pano.tam(p_veri -> 'cm_e'), pano.tam(p_veri -> 'cm_a'),
           left(pano.metin(p_veri -> 'cihaz_notu'), 2000), left(pano.metin(p_veri -> 'is_notu'), 2000), now())
   on conflict (hafta) do update set
     durum = excluded.durum, km_e = excluded.km_e, km_a = excluded.km_a, kp_e = excluded.kp_e, kp_a = excluded.kp_a,
+    -- eski sürüm sayfa bu alanları göndermezse mevcut değer korunur
+    tm_e = case when p_veri ? 'tm_e' then excluded.tm_e else c.tm_e end,
+    tm_a = case when p_veri ? 'tm_a' then excluded.tm_a else c.tm_a end,
+    cm_e = case when p_veri ? 'cm_e' then excluded.cm_e else c.cm_e end,
+    cm_a = case when p_veri ? 'cm_a' then excluded.cm_a else c.cm_a end,
     cihaz_notu = excluded.cihaz_notu, is_notu = excluded.is_notu, guncellendi = now();
   return jsonb_build_object('hafta', h, 'silindi', false);
 end $$;

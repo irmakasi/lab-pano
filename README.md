@@ -1,6 +1,6 @@
 # Lab Panosu
 
-ELSO Laboratuvar için haftalık iş takibi: muadil, pik çakıştırma, ekstraksiyon, kalan iş ve cihaz durumu, esans / aroma ayrımlı. Excel'deki Lab Panosu'nun web hâli: **Pano**, **Kişi Karnesi**, **Lab Durumu** ve yalnız düzenleme linkiyle görünen **Veri Girişi**.
+ELSO Laboratuvar için haftalık iş takibi: muadil (haftalık toplam ve çalışılan), pik çakıştırma, ekstraksiyon, kalan iş ve cihaz durumu, esans / aroma ayrımlı. Excel'deki Lab Panosu'nun web hâli: **Pano**, **Kişi Karnesi**, **Lab Durumu** ve yalnız düzenleme linkiyle görünen **Veri Girişi**.
 
 ## Erişim
 

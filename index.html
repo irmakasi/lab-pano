@@ -58,6 +58,9 @@ h2.sec small{font-weight:normal;font-style:italic;color:var(--muted);font-size:1
 .tile .td{font-size:11.5px;color:var(--muted);margin-top:2px}
 .up{color:var(--up)!important;font-weight:bold}.down{color:var(--down)!important;font-weight:bold}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}
+.tiles.t4{grid-template-columns:repeat(4,1fr)}
+.kalan .ipucu{font-size:10.5px;color:var(--muted);margin-top:3px}
+.kbas{font-size:11px;font-weight:bold;color:var(--ink);margin:14px 0 -4px}
 .card{border:1px solid var(--line);background:var(--card);min-width:0}
 .pcard{border-top:4px solid var(--ink)}
 .pcard .ph{padding:10px 12px 6px}
@@ -148,12 +151,12 @@ textarea.nt{width:100%;min-height:62px;border:1px solid #F5C9A8;background:var(-
 .loading{padding:60px 0;text-align:center;color:var(--muted)}
 footer{color:var(--soft);font-size:11px;padding:30px 0 40px}
 @media (max-width:980px){
-  .tiles{grid-template-columns:repeat(3,1fr)}
+  .tiles,.tiles.t4{grid-template-columns:repeat(2,1fr)}
   .grid2{grid-template-columns:1fr}
   .dev{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:560px){
-  .tiles{grid-template-columns:repeat(2,1fr)}
+  .tiles,.tiles.t4{grid-template-columns:repeat(2,1fr)}
   .tile .tv{font-size:26px}
   .band h1{font-size:20px}.band .brand span{display:none}
   .dev{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -197,6 +200,13 @@ footer{color:var(--soft);font-size:11px;padding:30px 0 40px}
   <!-- ============================================================ PANO -->
   <section class="tab" id="t-pano">
     <div class="tiles" id="pTiles"></div>
+    <h2 class="sec">MUADİL — haftalık toplam ve çalışılan <small>Toplam = o hafta çalışılması gereken muadil · Çalışılan = o hafta çalışılan muadil</small></h2>
+    <div class="tiles t4" id="pMuaTiles"></div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="cht"><h3>Toplam ve çalışılan muadil — son 8 hafta</h3><div class="cbox"><canvas id="gMuaOran"></canvas></div></div>
+      <div><div class="scroll"><table class="t" id="pMuaTablo"></table></div>
+        <p class="note" id="pMuaNot"></p></div>
+    </div>
     <h2 class="sec">KİŞİ BAZINDA — seçili hafta <small>Boş = o hafta girilmemiş · 0 = o işten çıkan yok · İşlem = muadil + pik + ekstraksiyon</small></h2>
     <div class="grid2" id="pKisi"></div>
 
@@ -284,6 +294,13 @@ footer{color:var(--soft);font-size:11px;padding:30px 0 40px}
       <div><label for="gc_kp_e">Kalan pik · <span class="ce">Esans</span></label><input id="gc_kp_e" inputmode="numeric" data-f="kp_e"></div>
       <div><label for="gc_kp_a">Kalan pik · <span class="ca">Aroma</span></label><input id="gc_kp_a" inputmode="numeric" data-f="kp_a"></div>
     </div>
+    <div class="kbas">Haftalık muadil</div>
+    <div class="kalan">
+      <div><label for="gc_tm_e">Toplam muadil · <span class="ce">Esans</span></label><input id="gc_tm_e" inputmode="numeric" data-f="tm_e"></div>
+      <div><label for="gc_tm_a">Toplam muadil · <span class="ca">Aroma</span></label><input id="gc_tm_a" inputmode="numeric" data-f="tm_a"></div>
+      <div><label for="gc_cm_e">Çalışılan muadil · <span class="ce">Esans</span></label><input id="gc_cm_e" inputmode="numeric" data-f="cm_e"><div class="ipucu">Boş = kişilerin toplamı</div></div>
+      <div><label for="gc_cm_a">Çalışılan muadil · <span class="ca">Aroma</span></label><input id="gc_cm_a" inputmode="numeric" data-f="cm_a"><div class="ipucu">Boş = kişilerin toplamı</div></div>
+    </div>
     <label class="fl" for="gc_cihaz_notu">Cihaz notu</label><textarea class="nt" id="gc_cihaz_notu" maxlength="2000"></textarea>
     <label class="fl" for="gc_is_notu">İş notu</label><textarea class="nt" id="gc_is_notu" maxlength="2000"></textarea>
     <div class="btns">
@@ -340,6 +357,7 @@ const R = { ink:'#161922', dgreen:'#1C4E2A', green:'#439042', lgreen:'#9CC49A', 
 const IS = [ {k:'mua', ad:'Muadil', renk:R.dgreen, yazi:'#fff'}, {k:'pik', ad:'Pik çakıştırma', renk:R.green, yazi:'#fff'},
              {k:'ekst', ad:'Ekstraksiyon', renk:R.lgreen, yazi:R.ink} ];
 const NW = 8, NL = 16;
+const CSAYI = ['km_e','km_a','kp_e','kp_a','tm_e','tm_a','cm_e','cm_a']; // cihaz/haftalık formundaki sayı alanları
 const ALAN = [ // [anahtar, başlık, tür]
   ['gun','Çalışılan gün','d'], ['mua_e','Esans','i'], ['mua_a','Aroma','i'], ['pik_e','Esans','i'], ['pik_a','Aroma','i'],
   ['ekst_e','Esans','i'], ['ekst_a','Aroma','i'], ['olumlu','Olumlu','i'], ['revizyon','Revizyon','i'], ['sure','Dönüş süresi (gün)','d'], ['notu','Not','t'] ];
@@ -401,6 +419,15 @@ function tek(r, k) { return r && r[k] != null ? { t:Number(r[k]) } : null; }
 function deger(r, k) { return (k === 'olumlu' || k === 'revizyon' || k === 'sure') ? tek(r, k) : k === 'islem' ? islem(r) : m(r, k); }
 function ekip(w, k) { let e = 0, a = 0, t = 0, v = false; for (const p of KISI()) { const x = deger(sat(w, p.ad), k); if (x) { e += x.e || 0; a += x.a || 0; t += x.t; v = true; } } return v ? { e, a, t } : null; }
 function kalan(w, k) { const r = CH.get(w); if (!r) return null; const e = r[k + '_e'], a = r[k + '_a']; if (e == null && a == null) return null; return { e:e || 0, a:a || 0, t:(e || 0) + (a || 0) }; }
+// haftalık muadil: toplam girişten; çalışılan girişten, yoksa kişilerin çıkan muadili
+function calisilan(w) { // esans ve aroma ayrı ayrı: girilmişse giriş, boşsa kişilerin toplamı
+  const r = CH.get(w), x = ekip(w, 'mua'), ge = r?.cm_e ?? null, ga = r?.cm_a ?? null;
+  if (ge == null && ga == null) return x ? { ...x, kaynak:'kisi' } : null;
+  const e = ge ?? x?.e ?? 0, a = ga ?? x?.a ?? 0;
+  return { e, a, t:e + a, kaynak:ge != null && ga != null ? 'giris' : 'karma' };
+}
+function muaOran(w) { const t = kalan(w, 'tm'), c = calisilan(w); return { t, c, o:t && t.t && c ? c.t / t.t : null }; }
+const yuzde = v => v == null ? null : '%' + Math.round(v * 100);
 const durum = (w, no) => { const r = CH.get(w); const s = r && r.durum ? r.durum[String(no)] : null; return s === '+' || s === '-' ? s : null; };
 
 function degisim(c, p, ters) {
@@ -500,6 +527,7 @@ function pano() {
     t.push(kutu({ lab, val:c ? f0(c.t) : null, s1:eaMetin(c), s2:d.t, s2c:d.c }));
   }
   $('pTiles').innerHTML = t.join('');
+  muaBolum(w, wp);
 
   // kişi kartları
   $('pKisi').innerHTML = KISI().map(p => {
@@ -548,6 +576,40 @@ function pano() {
          : `<td class="${win[j] === w ? 'b' : ''}" style="background:rgba(67,144,66,${(.07 + .38 * x / mx).toFixed(3)})${win[j] === w ? ';outline:2px solid #F2A06E;outline-offset:-2px' : ''}">${f0(x)}</td>`).join('') + '</tr>';
   });
   $('pTablo').innerHTML = h + '</tbody>';
+}
+
+function muaBolum(w, wp) {
+  const b = muaOran(w), g = muaOran(wp), nk = KISI().length;
+  const dt = degisim(b.t?.t, g.t?.t, false), dc = degisim(b.c?.t, g.c?.t, false);
+  const oe = b.t && b.c && b.t.e ? b.c.e / b.t.e : null, oa = b.t && b.c && b.t.a ? b.c.a / b.t.a : null;
+  // son 8 hafta: yalnız toplamı girilmiş haftalar
+  let st = 0, sc = 0, n = 0; for (const x of pencere(w, NW)) { const o = muaOran(x); if (o.t && o.c) { st += o.t.t; sc += o.c.t; n++; } }
+  const kayn = !b.c ? '' : b.c.kaynak === 'giris' ? 'Veri girişinden' : b.c.kaynak === 'karma' ? 'Veri girişi + kişilerin toplamı' : `${nk} kişinin çıkan muadili`;
+  $('pMuaTiles').innerHTML = [
+    kutu({ lab:'Toplam muadil · bu hafta', val:b.t ? f0(b.t.t) : null, s1:b.t ? eaMetin(b.t) : 'Bu hafta toplam girilmemiş', s2:dt.t }),
+    kutu({ lab:'Çalışılan muadil · bu hafta', val:b.c ? f0(b.c.t) : null, s1:eaMetin(b.c), s2:kayn || dc.t }),
+    kutu({ lab:'Çalışılan oran · bu hafta', val:yuzde(b.o), sicak:true,
+      s1:b.o == null ? (b.t ? '' : 'Toplam girilince hesaplanır') : `<span class="ce">Esans ${yuzde(oe) ?? '—'}</span> &nbsp;·&nbsp; <span class="ca">Aroma ${yuzde(oa) ?? '—'}</span>`,
+      s2:g.o == null ? 'Geçen hafta oran yok' : 'Geçen hafta ' + yuzde(g.o) }),
+    kutu({ lab:'Çalışılan oran · son 8 hafta', val:n && st ? yuzde(sc / st) : null,
+      s1:n ? `${f0(sc)} / ${f0(st)} muadil` : 'Son 8 haftada toplam girilmemiş', s2:n ? `Toplamı girilen ${n} hafta` : '' })
+  ].join('');
+
+  const win = pencere(w, NW), lab = win.map(et), O = win.map(muaOran);
+  const tv = O.map(o => o.t?.t ?? null), cv = O.map(o => o.t ? (o.c?.t ?? 0) : (o.c?.t ?? null));
+  ciz('gMuaOran', { type:'bar', data:{ labels:lab, datasets:[
+      bar('Toplam muadil', tv, R.line, { datalabels:etiket(0, R.ink, 'end', 'end') }),
+      bar('Çalışılan muadil', cv, R.dgreen, { datalabels:etiket(0, R.ink, 'end', 'end') }) ] },
+    options:{ scales:eksen({ max:Math.max(0, ...tv.filter(v => v != null), ...cv.filter(v => v != null)) * 1.15 }),
+      plugins:{ tooltip:{ mode:'index', intersect:false, callbacks:{ ...ttSay.callbacks,
+        footer:it => { const o = O[it[0].dataIndex].o; return o == null ? '' : 'Çalışılan oran: ' + yuzde(o); } } } } } });
+
+  let h = '<thead><tr><th>Hafta</th><th>Toplam</th><th>Çalışılan</th><th>Oran</th><th>Kalan muadil</th></tr></thead><tbody>';
+  for (let i = win.length - 1; i >= 0; i--) { const x = win[i], o = O[i], k = kalan(x, 'km'), s = x === w ? ' class="now"' : '';
+    h += `<tr${s}><td class="b">H${hno(x)} · ${et(x)}</td><td>${o.t ? f0(o.t.t) : ''}</td><td>${o.c ? f0(o.c.t) : ''}</td>`
+       + `<td class="b">${o.o == null ? '' : yuzde(o.o)}</td><td>${k ? f0(k.t) : ''}</td></tr>`; }
+  $('pMuaTablo').innerHTML = h + '</tbody>';
+  $('pMuaNot').textContent = `Toplam muadil veri girişindeki "Haftalık muadil" alanından gelir. Çalışılan orada boş bırakılırsa ${nk} kişinin o hafta çıkan muadili kullanılır. Boş hücre = o hafta girilmemiş.`;
 }
 
 // ------------------------------------------------------------------ KİŞİ KARNESİ
@@ -723,8 +785,13 @@ function cihazDoldur(w) {
   const r = w ? CH.get(w) : null;
   document.querySelectorAll('#gcCihaz .seg').forEach(seg => { const s = r?.durum?.[seg.dataset.no];
     seg.querySelectorAll('button').forEach(b => { const on = b.dataset.s === s; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); });
-  for (const f of ['km_e','km_a','kp_e','kp_a']) { $('gc_' + f).value = r && r[f] != null ? r[f] : ''; $('gc_' + f).classList.remove('err'); }
+  for (const f of CSAYI) { $('gc_' + f).value = r && r[f] != null ? r[f] : ''; $('gc_' + f).classList.remove('err'); }
+  cmIpucu(w);
   $('gc_cihaz_notu').value = r?.cihaz_notu || ''; $('gc_is_notu').value = r?.is_notu || '';
+}
+function cmIpucu(w) { // çalışılan muadil boş bırakılırsa panoda kullanılacak değer
+  const x = w ? ekip(w, 'mua') : null;
+  $('gc_cm_e').placeholder = x ? f0(x.e) : ''; $('gc_cm_a').placeholder = x ? f0(x.a) : '';
 }
 function cihazGetir() { const w = haftaOku('gcHafta'); $('gcHafta').dataset.son = $('gcHafta').value; cihazDoldur(w); kirliC = false; durumYaz('gcDurum', w, w && CH.has(w), 0); }
 function sayiOku(el, tur) {
@@ -762,9 +829,9 @@ async function cihazKaydet() {
   const w = haftaOku('gcHafta'); if (!w) { toast('Önce haftayı seçin', true); return; }
   const d = {}; document.querySelectorAll('#gcCihaz .seg').forEach(seg => { const b = seg.querySelector('button.on'); if (b) d[seg.dataset.no] = b.dataset.s; });
   const o = { durum:d, cihaz_notu:$('gc_cihaz_notu').value.trim() || null, is_notu:$('gc_is_notu').value.trim() || null }; let hata = false;
-  for (const f of ['km_e','km_a','kp_e','kp_a']) { const x = sayiOku($('gc_' + f), 'i'); if (x.hata) { $('gc_' + f).classList.add('err'); hata = true; } else o[f] = x.v; }
-  if (hata) { toast('Kalan sayıları tam sayı olmalı', true); return; }
-  const bos = !Object.keys(d).length && ['km_e','km_a','kp_e','kp_a','cihaz_notu','is_notu'].every(f => o[f] == null);
+  for (const f of CSAYI) { const x = sayiOku($('gc_' + f), 'i'); if (x.hata) { $('gc_' + f).classList.add('err'); hata = true; } else o[f] = x.v; }
+  if (hata) { toast('Kalan ve muadil sayıları tam sayı olmalı', true); return; }
+  const bos = !Object.keys(d).length && [...CSAYI,'cihaz_notu','is_notu'].every(f => o[f] == null);
   if (bos && !CH.has(w)) { toast('Form boş: kaydedilecek değer yok', true); return; }
   if (bos && !confirm(`${aralik(w)} haftasının cihaz kaydı silinsin mi?`)) return;
   await kaydet('gcKaydet', async () => {
@@ -793,8 +860,8 @@ function csv(tur) {
     satir = [['Hafta başı','Hafta no','Kişi','Çalışılan gün','Muadil esans','Muadil aroma','Pik esans','Pik aroma','Ekstraksiyon esans','Ekstraksiyon aroma','Olumlu','Revizyon','Dönüş süresi (gün)','Not']];
     for (const r of V.analiz) satir.push([noktali(r.hafta), hno(r.hafta), r.kisi, r.gun, r.mua_e, r.mua_a, r.pik_e, r.pik_a, r.ekst_e, r.ekst_a, r.olumlu, r.revizyon, r.sure, r.notu]);
   } else {
-    satir = [['Hafta başı','Hafta no', ...CIHAZ().map(c => c.kisa), 'Kalan muadil esans','Kalan muadil aroma','Kalan pik esans','Kalan pik aroma','Cihaz notu','İş notu']];
-    for (const r of V.cihaz) satir.push([noktali(r.hafta), hno(r.hafta), ...CIHAZ().map(c => r.durum?.[c.no] ?? ''), r.km_e, r.km_a, r.kp_e, r.kp_a, r.cihaz_notu, r.is_notu]);
+    satir = [['Hafta başı','Hafta no', ...CIHAZ().map(c => c.kisa), 'Kalan muadil esans','Kalan muadil aroma','Kalan pik esans','Kalan pik aroma','Toplam muadil esans','Toplam muadil aroma','Çalışılan muadil esans','Çalışılan muadil aroma','Cihaz notu','İş notu']];
+    for (const r of V.cihaz) satir.push([noktali(r.hafta), hno(r.hafta), ...CIHAZ().map(c => r.durum?.[c.no] ?? ''), r.km_e, r.km_a, r.kp_e, r.kp_a, r.tm_e, r.tm_a, r.cm_e, r.cm_a, r.cihaz_notu, r.is_notu]);
   }
   const blob = new Blob(['﻿' + satir.map(s => s.map(q).join(';')).join('\r\n')], { type:'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `lab_pano_${tur}_${ISO(new Date())}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
