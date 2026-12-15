@@ -150,6 +150,67 @@ textarea.nt{width:100%;min-height:62px;border:1px solid #F5C9A8;background:var(-
 .loading small{display:block;margin-top:8px;color:var(--muted)}
 .loading{padding:60px 0;text-align:center;color:var(--muted)}
 footer{color:var(--soft);font-size:11px;padding:30px 0 40px}
+/* görevler */
+.chip.bek{background:#FCEBCB;color:#7A5200}
+.tur{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:2px;background:var(--ink);color:#fff;font-size:10.5px;font-weight:bold;vertical-align:1px}
+.gyer{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:flex-start}
+.gsol{flex:999 1 600px;min-width:0}
+.gsag{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:14px;margin-top:30px}
+.gkart{border:1px solid var(--line);background:var(--card);padding:14px 16px}
+.gkart.tur2{background:var(--input);border-color:var(--input-b)}
+.gkart h3{margin:0 0 10px;font-size:14px}
+.gkart p{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+.gkart label.fl{margin:10px 0 4px}
+.gkart select,.gkart textarea{width:100%;border:1px solid #F5C9A8;background:#fff;border-radius:2px;padding:8px}
+.gkart textarea{min-height:96px;resize:vertical}
+.gkart .btn{width:100%;margin-top:12px;min-height:42px}
+.kcheck{display:flex;flex-wrap:wrap;gap:6px}
+.kcheck label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;padding:7px 10px;border-radius:3px;font-weight:bold;font-size:12.5px;cursor:pointer}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nlist{display:grid;grid-template-columns:1fr auto;gap:5px 12px;font-size:13px}
+.nlist b{text-align:right}
+.lrow{border-top:1px solid var(--line);padding:9px 0}
+.lrow:first-of-type{border-top:0}
+.lrow .lk{font-weight:bold;font-size:13px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.lrow input{width:100%;margin-top:6px;border:1px solid var(--line);padding:6px;border-radius:3px;font-size:11.5px;color:var(--muted);background:#fff}
+.lrow .lb{display:flex;gap:6px;margin-top:6px}
+.lrow .lb .btn{width:auto;margin:0;min-height:34px;padding:6px 12px;font-size:12px}
+table.t td.sil{width:1%}
+.xbtn{border:1px solid var(--line);background:#fff;border-radius:3px;width:30px;height:30px;cursor:pointer;color:var(--muted)}
+.xbtn:hover{border-color:var(--down);color:var(--down)}
+table.t tr.tasindi td{color:var(--soft)}
+/* kişi (telefon) görünümü */
+#kisiApp{max-width:560px;margin:0 auto;padding:0 0 40px;background:var(--card);min-height:70vh}
+.kust{background:var(--dgreen);color:#fff;padding:16px 16px 14px}
+.kust h2{margin:0 0 8px;font-size:22px}
+.kust .kh{display:flex;justify-content:space-between;font-size:12.5px;color:#CFE3CE}
+.kbar{display:flex;align-items:center;gap:10px;margin:8px 0 6px}
+.kbar div{flex:1;height:10px;border-radius:5px;background:#2F6A3E;overflow:hidden}
+.kbar i{display:block;height:10px;border-radius:5px;background:var(--lgreen)}
+.kbar b{font-size:15px}
+.kust .ko{font-size:12.5px;color:#CFE3CE}
+.ksec{display:flex;gap:8px;padding:12px 14px 0}
+.ksec button{flex:1;min-height:42px;border:1px solid var(--line);background:#fff;border-radius:8px;font-weight:bold;cursor:pointer}
+.ksec button[aria-pressed=true]{background:var(--dgreen);border-color:var(--dgreen);color:#fff}
+#kListe{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.gk{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.gk .gb{font-size:15px;font-weight:bold;line-height:1.3}
+.gk .ga{font-size:12px;color:var(--muted);margin-top:3px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.g3 button{min-height:46px;border:1px solid var(--line);background:#fff;border-radius:8px;font-weight:bold;font-size:13px;color:#374151;cursor:pointer;padding:0 4px}
+.g3 button.on.y{background:var(--okbg);border-color:var(--okfg);color:var(--okfg)}
+.g3 button.on.b{background:#FCEBCB;border-color:#B7801A;color:#7A5200}
+.g3 button.on.n{background:var(--badbg);border-color:var(--badfg);color:var(--badfg)}
+.g3 button:disabled{cursor:default;opacity:.6}
+.gn{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
+.gn .lbl{font-size:12px;font-weight:bold;color:var(--muted);margin-bottom:6px;display:block}
+.cips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.cips button{min-height:38px;padding:0 12px;border-radius:19px;border:1px solid var(--line);background:var(--card);font-size:13px;cursor:pointer}
+.cips button[aria-pressed=true]{background:var(--dgreen);border-color:var(--dgreen);color:#fff}
+.gn input{width:100%;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--input)}
+.gt{margin-top:8px;font-size:12px;font-weight:bold;color:var(--muted)}
+.kalt{padding:4px 16px;font-size:12px;color:var(--muted);text-align:center}
+.kalt button{border:0;background:none;color:var(--dgreen);text-decoration:underline;cursor:pointer;font-size:12px}
 @media (max-width:980px){
   .tiles,.tiles.t4{grid-template-columns:repeat(2,1fr)}
   .grid2{grid-template-columns:1fr}
@@ -182,6 +243,7 @@ footer{color:var(--soft);font-size:11px;padding:30px 0 40px}
   <button role="tab" data-t="pano" aria-selected="true">Pano</button>
   <button role="tab" data-t="karne" aria-selected="false">Kişi Karnesi</button>
   <button role="tab" data-t="lab" aria-selected="false">Lab Durumu</button>
+  <button role="tab" data-t="gorev" aria-selected="false" id="gorevSekme" hidden>Görevler</button>
   <button role="tab" data-t="giris" aria-selected="false" class="edit" hidden>✎ Veri Girişi</button>
 </div></nav>
 
@@ -272,6 +334,59 @@ footer{color:var(--soft);font-size:11px;padding:30px 0 40px}
     <div class="scroll"><table class="t" id="lSonNot"></table></div>
   </section>
 
+  <!-- ============================================================ GÖREVLER -->
+  <section class="tab" id="t-gorev" hidden>
+    <div class="bar">
+      <label for="gHafta">GÖREV HAFTASI</label>
+      <div class="sel">
+        <button class="nav-btn" id="gGeri" title="Önceki hafta" aria-label="Önceki hafta">◀</button>
+        <input type="date" class="pick" id="gHafta">
+        <button class="nav-btn" id="gIleri" title="Sonraki hafta" aria-label="Sonraki hafta">▶</button>
+      </div>
+      <span class="wlabel" id="gEtiket"></span>
+    </div>
+    <div id="gHata" class="help" hidden></div>
+    <div class="tiles t4" id="gTiles"></div>
+    <div class="gyer">
+      <div class="gsol">
+        <h2 class="sec">AÇIK KALANLAR VE NEDENLERİ <small>İşaretlenmedi · Bekliyor · Yapılmadı</small></h2>
+        <div class="scroll"><table class="t" id="gAcik"></table></div>
+        <h2 class="sec">YAPILANLAR <small>Kim ne zaman işaretledi</small></h2>
+        <div class="scroll"><table class="t" id="gYapilan"></table></div>
+        <h2 class="sec">TAMAMLANMA — son 8 hafta <small>Yapılan ÷ o hafta verilen görev</small></h2>
+        <div class="cbox"><canvas id="gTrend"></canvas></div>
+      </div>
+      <div class="gsag">
+        <div class="gkart tur2">
+          <h3>Görev ver</h3>
+          <span class="fl" style="margin-top:0">Kime</span>
+          <div class="kcheck" id="gKime"></div>
+          <label class="fl" for="gMetin">Görev (her satır bir görev)</label>
+          <textarea id="gMetin" maxlength="5000" placeholder="Love 66 SPME 3 paralel enjeksiyon&#10;Karışım A yanıt faktörü koşusu"></textarea>
+          <div class="g2">
+            <div><label class="fl" for="gGun">Gün</label><select id="gGun"><option value="">Hafta içinde</option><option value="1">Pazartesi</option><option value="2">Salı</option><option value="3">Çarşamba</option><option value="4">Perşembe</option><option value="5">Cuma</option></select></div>
+            <div><label class="fl" for="gOnc">Öncelik</label><select id="gOnc"><option value="2">Normal</option><option value="1">Yüksek</option><option value="3">Düşük</option></select></div>
+          </div>
+          <button class="btn" id="gEkle">Listeye ekle</button>
+        </div>
+        <div class="gkart">
+          <h3>Hafta kapanışı</h3>
+          <p id="gTasiMetin">Açık kalan görevler tek tuşla sonraki haftaya taşınır. Taşınan görev “2. hafta” etiketi alır, böylece sürünen işler görünür.</p>
+          <button class="btn g" id="gTasi">Açıkları sonraki haftaya taşı</button>
+        </div>
+        <div class="gkart">
+          <h3>En sık nedenler · son 4 hafta</h3>
+          <div class="nlist" id="gNeden"></div>
+        </div>
+        <div class="gkart">
+          <h3>Kişi linkleri</h3>
+          <p>Her kişi kendi linkiyle yalnız kendi görevlerini görür ve işaretler. Linki WhatsApp ya da e-postayla gönderin; telefonda ana ekrana eklenebilir.</p>
+          <div id="gLink"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ============================================================ VERİ GİRİŞİ -->
   <section class="tab" id="t-giris" hidden>
     <div class="help"><b>Nasıl kullanılır?</b> 1) Haftanın herhangi bir gününü seçin; o hafta kayıtlıysa değerler forma gelir. 2) Değerleri girin: <b>boş</b> = o iş takip edilmedi, <b>0</b> = o işten çıkan yok. 3) KAYDET'e basın. Aynı haftayı yeniden kaydetmek eskisinin üzerine yazar. Pano herkes için hemen güncellenir.</div>
@@ -323,6 +438,19 @@ footer{color:var(--soft);font-size:11px;padding:30px 0 40px}
 
   <footer id="foot"></footer>
 </main>
+</div>
+
+<div id="kisiApp" hidden>
+  <div class="kust">
+    <div class="kh"><span>GÖREVLERİM</span><span id="kHaftaEt"></span></div>
+    <h2 id="kMerhaba"></h2>
+    <div class="kbar"><div><i id="kBarI" style="width:0"></i></div><b id="kYuzde">%0</b></div>
+    <div class="ko" id="kOzet"></div>
+  </div>
+  <div class="ksec"><button id="kBu" aria-pressed="true">Bu hafta</button><button id="kGecen" aria-pressed="false">Geçen hafta</button></div>
+  <div id="kListe"></div>
+  <p class="kalt">Durum düğmesine bir kez dokunmak yeter, hemen kaydedilir. Aynı düğmeye yeniden dokunmak işareti kaldırır.</p>
+  <p class="kalt" id="kPanoGec" hidden><button id="kPanoBtn">Lab panosunu aç</button></p>
 </div>
 
 <div class="loading" id="yukleniyor">Pano yükleniyor…</div>
@@ -867,6 +995,214 @@ function csv(tur) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `lab_pano_${tur}_${ISO(new Date())}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
+// ------------------------------------------------------------------ GÖREVLER
+const SAKLA_G = 'labpano.g';
+const GDUR = { '':'İşaretlenmedi', y:'Yapıldı', b:'Bekliyor', n:'Yapılmadı' };
+const GCHIP = { '':'no', y:'ok', b:'bek', n:'bad' };
+const GUN = ['', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum'];
+const GUNU = ['', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
+const ONC = ['', 'yüksek', 'normal', 'düşük'];
+const NEDEN = ['Numune gelmedi', 'Cihaz arızalı', 'Malzeme yok', 'Öncelik değişti', 'Zaman yetmedi', 'Başka iş geldi'];
+let GV = null, GH = null, gKur = false;
+const ilkAd = s => String(s || '').split(' ')[0];
+const gOzet = l => { const n = l.length, y = l.filter(g => g.durum === 'y').length, b = l.filter(g => g.durum === 'b').length,
+  x = l.filter(g => g.durum === 'n').length; return { n, y, b, x, i:n - y - b - x, p:n ? Math.round(100 * y / n) : null }; };
+const gTur = g => g.tur > 1 ? `<span class="tur">${g.tur}. hafta</span>` : '';
+const gZaman = t => t ? new Date(t).toLocaleString('tr-TR', { weekday:'short', hour:'2-digit', minute:'2-digit' }) : '';
+
+async function gorevYukle() {
+  try { GV = await rpc('gorev_veri', { k:ANAHTAR, p_hafta:GH }); $('gHata').hidden = true; }
+  catch (e) {
+    GV = null;
+    $('gHata').hidden = false;
+    $('gHata').innerHTML = /gorev_veri|schema cache|function/i.test(e.message)
+      ? '<b>Görev tabloları henüz kurulmadı.</b> Supabase\'te <code>supabase/schema.sql</code> içindeki GÖREVLER bölümünü çalıştırın.'
+      : 'Görevler yüklenemedi: ' + esc(e.message);
+  }
+}
+function gorevKur() {
+  if (gKur) return; gKur = true;
+  GH = bugunPzt();
+  $('gHafta').value = GH;
+  const git = async w => { GH = w; $('gHafta').value = w; await gorevYukle(); gorevCiz(); };
+  $('gHafta').onchange = () => { const v = $('gHafta').value; if (/^\d{4}-\d{2}-\d{2}$/.test(v)) git(pzt(v)); };
+  $('gGeri').onclick = () => git(ekle(GH, -7));
+  $('gIleri').onclick = () => git(ekle(GH, 7));
+  $('gEkle').onclick = () => kaydet('gEkle', async () => {
+    const kisiler = [...document.querySelectorAll('#gKime input:checked')].map(x => x.value);
+    const basliklar = $('gMetin').value.split('\n').map(x => x.trim()).filter(Boolean);
+    if (!kisiler.length) { toast('Kime verileceğini seçin', true); return; }
+    if (!basliklar.length) { toast('En az bir görev yazın', true); return; }
+    const r = await rpc('gorev_ekle', { k:ANAHTAR, p_hafta:GH, p_kisiler:kisiler, p_basliklar:basliklar,
+      p_gun:$('gGun').value ? Number($('gGun').value) : null, p_oncelik:Number($('gOnc').value) });
+    $('gMetin').value = '';
+    toast(`${r.eklenen} görev eklendi · Hafta ${hno(GH)}`);
+    await gorevYukle(); gorevCiz();
+  });
+  $('gTasi').onclick = () => {
+    const l = gHafta(GH).filter(g => g.durum !== 'y' && !g.tasindi);
+    if (!l.length) { toast('Taşınacak açık görev yok'); return; }
+    if (!confirm(`${l.length} açık görev Hafta ${hno(ekle(GH, 7))}'e taşınsın mı?`)) return;
+    kaydet('gTasi', async () => { const r = await rpc('gorev_tasi', { k:ANAHTAR, p_hafta:GH }); toast(`${r.tasinan} görev Hafta ${hno(r.hafta)}'e taşındı`); await gorevYukle(); gorevCiz(); });
+  };
+  $('t-gorev').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-sil],button[data-link],button[data-kopya]'); if (!b) return;
+    try {
+      if (b.dataset.sil) {
+        const g = GV.gorevler.find(x => String(x.id) === b.dataset.sil);
+        if (!confirm(`“${g ? g.baslik : ''}” silinsin mi?`)) return;
+        await rpc('gorev_sil', { k:ANAHTAR, p_id:Number(b.dataset.sil) }); toast('Görev silindi');
+        await gorevYukle(); gorevCiz();
+      } else if (b.dataset.link) {
+        const yeni = b.dataset.yeni === '1';
+        if (yeni && !confirm(`${b.dataset.link} için yeni link oluşturulsun mu? Eski link çalışmaz olur.`)) return;
+        const r = await rpc('kisi_link', { k:ANAHTAR, p_kisi:b.dataset.link, p_yeni:yeni });
+        GV.linkler[r.kisi] = r.anahtar; gLinkCiz(); toast(yeni ? 'Yeni link oluşturuldu' : 'Link oluşturuldu');
+      } else if (b.dataset.kopya) {
+        const v = gLinkUrl(GV.linkler[b.dataset.kopya]);
+        try { await navigator.clipboard.writeText(v); } catch (er) { const i = b.closest('.lrow').querySelector('input'); i.select(); document.execCommand('copy'); }
+        toast(`${ilkAd(b.dataset.kopya)} için link kopyalandı`);
+      }
+    } catch (er) { toast('Olmadı: ' + er.message, true); }
+  });
+}
+const gHafta = w => GV ? GV.gorevler.filter(g => g.hafta === w) : [];
+const gLinkUrl = a => location.origin + location.pathname + '#g=' + a;
+async function gorevAc() { gorevKur(); await gorevYukle(); gorevCiz(); }
+function gorevCiz() {
+  $('gEtiket').textContent = `Hafta ${hno(GH)} · ${aralik(GH)}${GH === bugunPzt() ? ' · bu hafta' : ''}`;
+  if (!GV) { ['gTiles','gAcik','gYapilan','gNeden','gLink','gKime'].forEach(i => $(i).innerHTML = ''); return; }
+  const l = gHafta(GH), o = gOzet(l);
+  // kutular
+  const kisiler = GV.kisiler.filter(p => l.some(g => g.kisi === p.ad));
+  let t = kutu({ lab:'Ekip toplamı', val:o.p == null ? null : '%' + o.p, s1:o.n ? `${o.n} görevden ${o.y}'i yapıldı` : 'Bu hafta görev yok', sicak:false });
+  for (const p of kisiler.slice(0, 2)) {
+    const x = gOzet(l.filter(g => g.kisi === p.ad));
+    t += kutu({ lab:esc(p.ad), val:'%' + x.p, s1:`${x.n} görevden ${x.y}'i yapıldı`, s2:`${x.n - x.y} açık` });
+  }
+  if (kisiler.length > 2) { const x = gOzet(l.filter(g => kisiler.slice(2).some(p => p.ad === g.kisi))); t += kutu({ lab:'Diğerleri', val:'%' + x.p, s1:`${x.n} görevden ${x.y}'i yapıldı` }); }
+  t += kutu({ lab:'Açık kalan', val:o.n ? o.n - o.y : null, s1:o.n ? `${o.b} bekliyor · ${o.x} yapılmadı` : '', s2:o.n ? `${o.i} henüz işaretlenmedi` : '', sicak:true });
+  $('gTiles').innerHTML = t;
+  $('gTiles').className = 'tiles ' + (kisiler.length >= 2 ? 't4' : '');
+  $('gTiles').style.gridTemplateColumns = kisiler.length >= 2 ? '' : 'repeat(' + (2 + Math.min(kisiler.length, 2)) + ',1fr)';
+  // açık kalanlar
+  const acik = l.filter(g => g.durum !== 'y');
+  const ad = g => esc(ilkAd(g.kisi));
+  const satir = (g, son) => `<tr${g.tasindi ? ' class="tasindi"' : ''}><td class="b">${ad(g)}</td><td class="l">${esc(g.baslik)}${gTur(g)}${g.oncelik === 1 ? ' <b style="color:var(--orange)">!</b>' : ''}</td>${son}`
+    + `<td class="cg">${g.gun ? GUN[g.gun] : '—'}</td><td class="sil"><button class="xbtn" data-sil="${g.id}" title="Sil" aria-label="Görevi sil">✕</button></td></tr>`;
+  $('gAcik').innerHTML = '<thead><tr><th>Kişi</th><th>Görev</th><th>Durum</th><th>Neden · not</th><th>Gün</th><th></th></tr></thead><tbody>'
+    + (acik.length ? acik.map(g => satir(g, `<td><span class="chip ${GCHIP[g.durum]}">${GDUR[g.durum]}</span>${g.tasindi ? '<div class="cg" style="font-size:11px;margin-top:3px">→ sonraki haftaya taşındı</div>' : ''}</td>`
+        + `<td class="l">${esc(g.neden || '')}${g.neden && g.notu ? ' · ' : ''}${g.notu ? '“' + esc(g.notu) + '”' : ''}${!g.neden && !g.notu ? '<span class="cg">—</span>' : ''}</td>`)).join('')
+      : `<tr><td colspan="6" class="cg">${o.n ? 'Açık görev yok, hepsi yapıldı.' : 'Bu hafta için görev verilmedi. Sağdaki kutudan ekleyin.'}</td></tr>`) + '</tbody>';
+  const yap = l.filter(g => g.durum === 'y');
+  $('gYapilan').innerHTML = '<thead><tr><th>Kişi</th><th>Görev</th><th>İşaretlendi</th><th>Not</th><th>Gün</th><th></th></tr></thead><tbody>'
+    + (yap.length ? yap.map(g => satir(g, `<td class="cg">${gZaman(g.isaretlendi)}</td><td class="l">${g.notu ? '“' + esc(g.notu) + '”' : ''}</td>`)).join('')
+      : '<tr><td colspan="6" class="cg">Henüz yapıldı işaretlenen görev yok</td></tr>') + '</tbody>';
+  // trend
+  const hs = pencere(GH, NW), kis = GV.kisiler.filter(p => GV.gorevler.some(g => g.kisi === p.ad && hs.includes(g.hafta)));
+  ciz('gTrend', { type:'bar', data:{ labels:hs.map(w => 'Hf ' + hno(w)),
+      datasets:kis.map(p => bar(p.ad, hs.map(w => gOzet(GV.gorevler.filter(g => g.hafta === w && g.kisi === p.ad)).p), p.renk, { datalabels:etiket(1, R.ink, 'end', 'top') })) },
+    options:{ scales:eksen({ max:100 }), plugins:{ tooltip:{ callbacks:{ label:c => `${c.dataset.label}: ${c.raw == null ? 'görev yok' : '%' + c.raw}` } }, datalabels:{ formatter:v => '%' + v } } } });
+  // nedenler
+  const h4 = pencere(GH, 4), say = new Map();
+  for (const g of GV.gorevler) if (h4.includes(g.hafta) && g.neden) say.set(g.neden, (say.get(g.neden) || 0) + 1);
+  const ns = [...say].sort((a, b) => b[1] - a[1]);
+  $('gNeden').innerHTML = ns.length ? ns.map(([n, c]) => `<span>${esc(n)}</span><b>${c}</b>`).join('') : '<span class="cg">Henüz neden yazılmadı</span><span></span>';
+  // taşıma
+  const ac = l.filter(g => g.durum !== 'y' && !g.tasindi).length;
+  $('gTasi').textContent = ac ? `${ac} açık görevi Hafta ${hno(ekle(GH, 7))}'e taşı` : 'Taşınacak açık görev yok';
+  $('gTasi').disabled = !ac;
+  // kime
+  if (!$('gKime').children.length) $('gKime').innerHTML = GV.kisiler.map(p => `<label><input type="checkbox" value="${esc(p.ad)}"> ${esc(p.ad)}</label>`).join('');
+  gLinkCiz();
+}
+function gLinkCiz() {
+  $('gLink').innerHTML = GV.kisiler.map(p => {
+    const a = GV.linkler[p.ad];
+    return `<div class="lrow"><div class="lk"><span>${esc(p.ad)}</span></div>`
+      + (a ? `<input readonly value="${esc(gLinkUrl(a))}" aria-label="${esc(p.ad)} görev linki"><div class="lb"><button class="btn o" data-kopya="${esc(p.ad)}">Kopyala</button><button class="btn o" data-link="${esc(p.ad)}" data-yeni="1">Yenile</button></div>`
+           : `<div class="lb"><button class="btn o" data-link="${esc(p.ad)}">Link oluştur</button></div>`) + '</div>';
+  }).join('');
+}
+
+// ------------------------------------------------------------------ KİŞİ (telefon) görünümü
+const KG = { hafta:null, secili:'bu', liste:[] };
+function gAl() {
+  const mm = location.hash.match(/(?:^#|&)g=([A-Za-z0-9_-]{16,200})/) || location.search.match(/[?&]g=([A-Za-z0-9_-]{16,200})/);
+  return { g:mm ? mm[1] : lsAl(SAKLA_G), linkten:!!mm };
+}
+async function kisiBasla(g, linkten) {
+  ANAHTAR = g;
+  KG.hafta = bugunPzt();
+  try { const v = await rpc('gorev_veri', { k:g, p_hafta:KG.hafta }); KG.ad = v.kisi; KG.liste = v.gorevler; }
+  catch (e) {
+    if (e.durum === 403) { if (!linkten) lsYaz(SAKLA_G, null); kapi('Bu görev linki geçersiz', 'Link yanlış kopyalanmış ya da yenilenmiş olabilir. Güncel linki Irmak\'tan isteyin.'); }
+    else kapi('Görevler şu an açılamadı', esc(e.message) + '<br><br>Bir süre sonra sayfayı yenileyin.');
+    return;
+  }
+  lsYaz(SAKLA_G, g);
+  document.title = 'Görevlerim · Lab Panosu';
+  $('baslik').textContent = 'GÖREVLERİM'; $('altbaslik').textContent = 'Bu haftanın işleri · tek dokunuşla işaretle';
+  $('yukleniyor').hidden = true; $('kisiApp').hidden = false;
+  $('kMerhaba').textContent = 'Merhaba ' + ilkAd(KG.ad);
+  $('kBu').onclick = () => { KG.secili = 'bu'; kisiCiz(); };
+  $('kGecen').onclick = () => { KG.secili = 'gecen'; kisiCiz(); };
+  if (lsAl(SAKLA)) { $('kPanoGec').hidden = false; $('kPanoBtn').onclick = () => { lsYaz(SAKLA_G, null); location.replace(location.pathname); }; }
+  $('kListe').addEventListener('click', kisiTik);
+  $('kListe').addEventListener('change', e => { if (e.target.matches('input[data-not]')) kisiKaydet(Number(e.target.dataset.not), {}); });
+  kisiCiz();
+}
+const kHafta = () => KG.secili === 'bu' ? KG.hafta : ekle(KG.hafta, -7);
+function kisiCiz() {
+  const w = kHafta(), l = KG.liste.filter(g => g.hafta === w), o = gOzet(l);
+  $('kBu').setAttribute('aria-pressed', KG.secili === 'bu'); $('kGecen').setAttribute('aria-pressed', KG.secili !== 'bu');
+  $('kHaftaEt').textContent = `Hafta ${hno(w)} · ${aralik(w)}`;
+  $('kYuzde').textContent = '%' + (o.p ?? 0); $('kBarI').style.width = (o.p ?? 0) + '%';
+  $('kOzet').textContent = o.n ? `${o.y} yapıldı · ${o.b} bekliyor · ${o.x} yapılmadı · ${o.i} işaretlenmedi` : 'Bu hafta için görev yok';
+  $('kListe').innerHTML = l.length ? l.map(kart).join('') : `<div class="empty">${KG.secili === 'bu' ? 'Bu hafta için henüz görev verilmedi.' : 'Geçen hafta görev yoktu.'}</div>`;
+}
+function kart(g) {
+  const kapali = g.tasindi, alt = [g.oncelik === 1 ? 'Öncelik: yüksek' : g.oncelik === 3 ? 'Öncelik: düşük' : '', g.gun ? GUNU[g.gun] : 'Hafta içinde'].filter(Boolean).join(' · ');
+  const d = (k, et) => `<button data-d="${k}" class="${k}${g.durum === k ? ' on' : ''}" aria-pressed="${g.durum === k}"${kapali ? ' disabled' : ''}>${et}</button>`;
+  let h = `<div class="gk" data-id="${g.id}"><div class="gb">${esc(g.baslik)}${gTur(g)}</div><div class="ga">${alt}</div>`
+    + `<div class="g3">${d('y', '✓ Yapıldı')}${d('b', 'Bekliyor')}${d('n', '✕ Yapılmadı')}</div>`;
+  if (g.durum && !kapali) {
+    h += '<div class="gn">';
+    if (g.durum === 'b' || g.durum === 'n')
+      h += `<span class="lbl">Kısa neden</span><div class="cips">${NEDEN.map(n => `<button data-neden="${esc(n)}" aria-pressed="${g.neden === n}">${esc(n)}</button>`).join('')}</div>`;
+    h += `<label class="lbl" for="not${g.id}">Not (isteğe bağlı)</label><input id="not${g.id}" data-not="${g.id}" maxlength="300" value="${esc(g.notu || '')}" placeholder="${g.durum === 'y' ? 'ör. sonuçlar klasörde' : 'ör. GC-2 servis bekleniyor'}" enterkeyhint="done">`;
+    h += '</div>';
+  }
+  if (kapali) h += '<div class="gt">Sonraki haftaya taşındı, oradan işaretleyebilirsin.</div>';
+  return h + '</div>';
+}
+function kisiTik(e) {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const id = Number(b.closest('.gk').dataset.id), g = KG.liste.find(x => x.id === id); if (!g) return;
+  if (b.dataset.d != null) kisiKaydet(id, { durum:g.durum === b.dataset.d ? '' : b.dataset.d });
+  else if (b.dataset.neden != null) kisiKaydet(id, { neden:g.neden === b.dataset.neden ? null : b.dataset.neden });
+}
+async function kisiKaydet(id, deg) {
+  const g = KG.liste.find(x => x.id === id); if (!g) return;
+  const inp = document.querySelector(`input[data-not="${id}"]`);
+  const yeni = { durum:g.durum, neden:g.neden, notu:inp ? inp.value : g.notu, ...deg };
+  if (yeni.durum !== 'b' && yeni.durum !== 'n') yeni.neden = null;
+  const eski = { ...g };
+  Object.assign(g, yeni); kartYenile(g);
+  try { const r = await rpc('gorev_isaretle', { k:ANAHTAR, p_id:id, p_durum:yeni.durum, p_neden:yeni.neden, p_notu:yeni.notu });
+        Object.assign(g, r); kartYenile(g); toast('Kaydedildi'); }
+  catch (er) { Object.assign(g, eski); kartYenile(g); toast('Kaydedilemedi: ' + er.message, true); }
+}
+function kartYenile(g) {
+  const el = document.querySelector(`.gk[data-id="${g.id}"]`); if (!el) return;
+  const odak = document.activeElement && document.activeElement.matches('input[data-not]') && el.contains(document.activeElement);
+  el.outerHTML = kart(g);
+  const w = kHafta(), o = gOzet(KG.liste.filter(x => x.hafta === w));
+  $('kYuzde').textContent = '%' + (o.p ?? 0); $('kBarI').style.width = (o.p ?? 0) + '%';
+  $('kOzet').textContent = `${o.y} yapıldı · ${o.b} bekliyor · ${o.x} yapılmadı · ${o.i} işaretlenmedi`;
+  if (odak) { const i = document.querySelector(`input[data-not="${g.id}"]`); if (i) i.focus(); }
+}
+
 // ------------------------------------------------------------------ çatı
 function ustBar() {
   $('hafta').innerHTML = HAFTALAR.map(x => `<option value="${x}"${x === SEC.hafta ? ' selected' : ''}>${noktali(x)}</option>`).join('');
@@ -880,21 +1216,23 @@ function ustBar() {
 const BASLIK = { pano:['LAB PANOSU','Muadil · Pik çakıştırma · Ekstraksiyon · Kalan iş — esans / aroma ayrımlı haftalık sayılar'],
   karne:['KİŞİ KARNESİ','Seçili kişinin haftalık sayıları, esans / aroma ayrımı ve son 8 haftası'],
   lab:['LAB DURUM PANOSU','Cihaz durumu · kalan muadil ve pik · haftanın notları'],
+  gorev:['GÖREVLER','Haftalık görev ver · Yapıldı / Bekliyor / Yapılmadı · açık kalanlar ve nedenleri'],
   giris:['VERİ GİRİŞİ','Analiz ve cihaz verisi yalnız buradan girilir · KAYDET veriyi panoya ekler'] };
 function sekmeAc(t) {
-  if (t === 'giris' && ROL !== 'duzenle') t = 'pano';
+  if ((t === 'giris' || t === 'gorev') && ROL !== 'duzenle') t = 'pano';
   SEC.sekme = t; lsYaz('labpano.sekme', t);
   document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
   document.querySelectorAll('section.tab').forEach(s => s.hidden = s.id !== 't-' + t);
-  $('haftaBar').hidden = t === 'giris';
+  $('haftaBar').hidden = t === 'giris' || t === 'gorev';
   $('baslik').textContent = BASLIK[t][0]; $('altbaslik').textContent = BASLIK[t][1];
   ciz_sekme();
 }
 function ciz_sekme() {
+  if (SEC.sekme === 'gorev') { gorevAc(); return; }
   if (!HAFTALAR.length && SEC.sekme !== 'giris') { toast('Henüz kayıt yok'); return; }
   ({ pano, karne, lab, giris:girisOzet })[SEC.sekme]();
 }
-function ciz_hepsi() { ustBar(); ciz_sekme(); if (ROL === 'duzenle') girisOzet(); }
+function ciz_hepsi() { ustBar(); if (SEC.sekme !== 'gorev') ciz_sekme(); if (ROL === 'duzenle') girisOzet(); }
 
 function anahtarAl() {
   const mm = location.hash.match(/(?:^#|&)k=([A-Za-z0-9_-]{16,200})/) || location.search.match(/[?&]k=([A-Za-z0-9_-]{16,200})/);
@@ -902,7 +1240,9 @@ function anahtarAl() {
 }
 function kodGir(e) {
   e.preventDefault();
-  const v = $('kodGir').value.trim(), mm = v.match(/k=([A-Za-z0-9_-]{16,200})/) || v.match(/^([A-Za-z0-9_-]{16,200})$/);
+  const v = $('kodGir').value.trim(), gm = v.match(/[#&?]g=([A-Za-z0-9_-]{16,200})/);
+  if (gm) { location.replace(location.pathname + '#g=' + gm[1]); location.reload(); return; }
+  const mm = v.match(/k=([A-Za-z0-9_-]{16,200})/) || v.match(/^([A-Za-z0-9_-]{16,200})$/);
   if (!mm) { toast('Kod tanınmadı: kodu ya da linkin tamamını yapıştırın', true); return; }
   location.replace(location.pathname + '#k=' + mm[1]); location.reload();
 }
@@ -910,7 +1250,9 @@ function kapi(baslik, metin) { $('yukleniyor').hidden = true; $('app').hidden = 
 
 async function basla() {
   $('kodForm').onsubmit = kodGir;
-  const { k, linkten } = anahtarAl();
+  const { k, linkten } = anahtarAl(), G = gAl();
+  // kişi görev linki (#g=…): linkte varsa ya da linkte pano anahtarı yokken bu cihazda kayıtlıysa görev görünümü açılır
+  if (G.g && (G.linkten || !linkten)) { await kisiBasla(G.g, G.linkten); return; }
   if (!k) { kapi(); return; }
   ANAHTAR = k;
   try { await yukle(); }
@@ -924,7 +1266,7 @@ async function basla() {
   const sonA = [...A.keys()].sort().pop();
   SEC.hafta = sonA || HAFTALAR[0] || null;
   $('yukleniyor').hidden = true; $('app').hidden = false;
-  if (ROL === 'duzenle') { document.querySelector('nav.tabs .edit').hidden = false; girisKur(); }
+  if (ROL === 'duzenle') { document.querySelector('nav.tabs .edit').hidden = false; $('gorevSekme').hidden = false; girisKur(); }
   document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => sekmeAc(b.dataset.t));
   $('hafta').onchange = e => { SEC.hafta = e.target.value; ciz_hepsi(); };
   $('hGeri').onclick = () => { const i = HAFTALAR.indexOf(SEC.hafta); if (i < HAFTALAR.length - 1) { SEC.hafta = HAFTALAR[i + 1]; ciz_hepsi(); } };
@@ -934,7 +1276,7 @@ async function basla() {
   ustBar();
   sekmeAc(lsAl('labpano.sekme') || 'pano');
 }
-window.addEventListener('hashchange', () => { if (/(?:^#|&)k=/.test(location.hash)) location.reload(); });
+window.addEventListener('hashchange', () => { if (/(?:^#|&)[kg]=/.test(location.hash)) location.reload(); });
 basla();
 </script>
 </body>
