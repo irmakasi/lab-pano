@@ -224,3 +224,180 @@ grant execute on function public.analiz_kaydet(text, date, jsonb) to anon, authe
 grant execute on function public.cihaz_kaydet(text, date, jsonb) to anon, authenticated;
 
 -- Kişiler ve cihazlar (pano.kisi, pano.cihaz) ile mevcut kayıtlar, depo dışında tutulan ayrı bir başlangıç betiğiyle yüklenir.
+
+-- ================================================================== GÖREVLER (haftalık yapılacaklar)
+-- Irmak (düzenleme anahtarı) haftalık görev verir; her kişi kendi kişisel linkiyle (#g=…) yalnız kendi görevlerini
+-- görür ve Yapıldı (y) / Bekliyor (b) / Yapılmadı (n) diye işaretler, kısa neden ve not yazar.
+-- Kişi anahtarları pano.anahtar'da değil, pano.kisi_anahtar'da durur: pano_veri bu anahtarlarla açılmaz.
+
+create table if not exists pano.kisi_anahtar (
+  kisi text primary key references pano.kisi (ad) on update cascade on delete cascade,
+  ozet text not null unique check (ozet ~ '^[0-9a-f]{64}$'),
+  acik text not null                                  -- düzenleyen kişi linki yeniden kopyalayabilsin diye düz tutulur
+);
+
+create table if not exists pano.gorev (
+  id          bigint generated always as identity primary key,
+  hafta       date not null check (extract(isodow from hafta) = 1),
+  kisi        text not null references pano.kisi (ad) on update cascade,
+  baslik      text not null check (char_length(baslik) between 1 and 200),
+  gun         smallint check (gun between 1 and 5),   -- 1 = Pazartesi … 5 = Cuma, boş = hafta içinde
+  oncelik     smallint not null default 2 check (oncelik between 1 and 3),   -- 1 yüksek, 2 normal, 3 düşük
+  durum       text not null default '' check (durum in ('', 'y', 'b', 'n')),
+  neden       text check (char_length(neden) <= 60),
+  notu        text check (char_length(notu) <= 300),
+  tur         smallint not null default 1 check (tur between 1 and 99),     -- kaçıncı haftasında (taşındıkça artar)
+  tasindi     boolean not null default false,          -- sonraki haftaya taşındı: artık işaretlenemez
+  kaynak      bigint references pano.gorev (id) on delete set null,
+  olusturuldu timestamptz not null default now(),
+  isaretlendi timestamptz
+);
+create index if not exists gorev_hafta_i on pano.gorev (hafta);
+create index if not exists gorev_kisi_hafta_i on pano.gorev (kisi, hafta);
+create index if not exists gorev_kaynak_i on pano.gorev (kaynak);
+
+alter table pano.kisi_anahtar enable row level security;
+alter table pano.gorev        enable row level security;
+
+create or replace function pano.kisi_rol(k text) returns text
+language sql stable security definer set search_path = '' as $$
+  select ka.kisi from pano.kisi_anahtar ka
+  where k is not null and char_length(k) between 16 and 200
+    and ka.ozet = encode(sha256(convert_to(k, 'UTF8')), 'hex')
+$$;
+
+-- okuma: düzenleme anahtarıyla seçili hafta ve önceki 7 hafta + sonraki hafta (ekip),
+--        kişi anahtarıyla yalnız o kişinin seçili hafta ve önceki haftası
+create or replace function public.gorev_veri(k text, p_hafta date) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare r text := pano.rol(k); ki text; h date := pano.pzt(coalesce(p_hafta, current_date));
+begin
+  if r = 'duzenle' then
+    return jsonb_build_object(
+      'rol', 'duzenle', 'hafta', h,
+      'kisiler', (select coalesce(jsonb_agg(jsonb_build_object('ad', ad, 'renk', renk) order by sira), '[]'::jsonb) from pano.kisi where aktif),
+      'linkler', (select coalesce(jsonb_object_agg(kisi, acik), '{}'::jsonb) from pano.kisi_anahtar),
+      'gorevler', (select coalesce(jsonb_agg(to_jsonb(g) order by g.hafta, g.kisi, g.gun nulls last, g.oncelik, g.id), '[]'::jsonb)
+                   from pano.gorev g where g.hafta between h - 49 and h + 7));
+  end if;
+  ki := pano.kisi_rol(k);
+  if ki is null then
+    raise sqlstate 'PT403' using message = 'Geçersiz bağlantı anahtarı';
+  end if;
+  return jsonb_build_object(
+    'rol', 'kisi', 'kisi', ki, 'hafta', h,
+    'gorevler', (select coalesce(jsonb_agg(to_jsonb(g) - 'kaynak' order by g.hafta, g.gun nulls last, g.oncelik, g.id), '[]'::jsonb)
+                 from pano.gorev g where g.kisi = ki and g.hafta between h - 7 and h));
+end $$;
+
+-- p_kisiler: ["Mustafa Ö.", ...]  p_basliklar: ["görev 1", "görev 2", ...]  (her kişiye her görev ayrı satır)
+create or replace function public.gorev_ekle(k text, p_hafta date, p_kisiler jsonb, p_basliklar jsonb, p_gun int, p_oncelik int) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare h date; n int := 0; ki text; b text;
+begin
+  if pano.rol(k) is distinct from 'duzenle' then
+    raise sqlstate 'PT403' using message = 'Bu bağlantıyla görev verilemez';
+  end if;
+  if p_hafta is null then raise exception 'Hafta seçilmedi'; end if;
+  if jsonb_typeof(p_kisiler) is distinct from 'array' or jsonb_array_length(p_kisiler) not between 1 and 10 then raise exception 'Kişi seçilmedi'; end if;
+  if jsonb_typeof(p_basliklar) is distinct from 'array' or jsonb_array_length(p_basliklar) not between 1 and 50 then raise exception 'Görev yazılmadı'; end if;
+  h := pano.pzt(p_hafta);
+  for ki in select x from jsonb_array_elements_text(p_kisiler) x loop
+    if not exists (select 1 from pano.kisi where ad = ki and aktif) then raise exception 'Kişi bulunamadı: %', ki; end if;
+    for b in select btrim(x) from jsonb_array_elements_text(p_basliklar) x loop
+      continue when b = '';
+      insert into pano.gorev (hafta, kisi, baslik, gun, oncelik)
+      values (h, ki, left(b, 200), case when p_gun between 1 and 5 then p_gun end, coalesce(case when p_oncelik between 1 and 3 then p_oncelik end, 2));
+      n := n + 1;
+    end loop;
+  end loop;
+  return jsonb_build_object('hafta', h, 'eklenen', n);
+end $$;
+
+create or replace function public.gorev_sil(k text, p_id bigint) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare n int;
+begin
+  if pano.rol(k) is distinct from 'duzenle' then
+    raise sqlstate 'PT403' using message = 'Bu bağlantıyla görev silinemez';
+  end if;
+  delete from pano.gorev where id = p_id;
+  get diagnostics n = row_count;
+  return jsonb_build_object('silinen', n);
+end $$;
+
+-- durum: '' (işaretsiz) / y / b / n. Yapıldı ya da işaretsizde neden temizlenir; not kalır.
+create or replace function public.gorev_isaretle(k text, p_id bigint, p_durum text, p_neden text, p_notu text) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare g pano.gorev; d text := coalesce(p_durum, '');
+begin
+  select * into g from pano.gorev where id = p_id;
+  if g.id is null then raise exception 'Görev bulunamadı'; end if;
+  if pano.rol(k) is distinct from 'duzenle' and pano.kisi_rol(k) is distinct from g.kisi then
+    raise sqlstate 'PT403' using message = 'Bu görev bu linkle işaretlenemez';
+  end if;
+  if g.tasindi then raise exception 'Bu görev sonraki haftaya taşındı; oradan işaretleyin'; end if;
+  if d not in ('', 'y', 'b', 'n') then raise exception 'Durum tanınmadı'; end if;
+  update pano.gorev set
+    durum = d,
+    neden = case when d in ('b', 'n') then left(nullif(btrim(p_neden), ''), 60) end,
+    notu = left(nullif(btrim(p_notu), ''), 300),
+    isaretlendi = case when d = '' then null else now() end
+  where id = p_id
+  returning * into g;
+  return to_jsonb(g) - 'kaynak';
+end $$;
+
+-- haftanın yapılmayan (işaretsiz, bekliyor, yapılmadı) görevlerini sonraki haftaya kopyalar; asıl görev "taşındı" olur
+create or replace function public.gorev_tasi(k text, p_hafta date) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare h date; n int;
+begin
+  if pano.rol(k) is distinct from 'duzenle' then
+    raise sqlstate 'PT403' using message = 'Bu bağlantıyla görev taşınamaz';
+  end if;
+  if p_hafta is null then raise exception 'Hafta seçilmedi'; end if;
+  h := pano.pzt(p_hafta);
+  with acik as (
+    update pano.gorev set tasindi = true
+    where hafta = h and durum <> 'y' and not tasindi
+    returning *
+  )
+  insert into pano.gorev (hafta, kisi, baslik, gun, oncelik, tur, kaynak, notu)
+  select h + 7, kisi, baslik, gun, oncelik, least(tur + 1, 99), id, notu from acik;
+  get diagnostics n = row_count;
+  return jsonb_build_object('hafta', h + 7, 'tasinan', n);
+end $$;
+
+-- kişinin görev linki: varsa aynısı, p_yeni = true ise yenisi (eskisi geçersiz olur)
+create or replace function public.kisi_link(k text, p_kisi text, p_yeni boolean) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare a text;
+begin
+  if pano.rol(k) is distinct from 'duzenle' then
+    raise sqlstate 'PT403' using message = 'Bu bağlantıyla link oluşturulamaz';
+  end if;
+  if not exists (select 1 from pano.kisi where ad = p_kisi) then raise exception 'Kişi bulunamadı'; end if;
+  select acik into a from pano.kisi_anahtar where kisi = p_kisi;
+  if a is null or coalesce(p_yeni, false) then
+    a := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
+    insert into pano.kisi_anahtar (kisi, ozet, acik) values (p_kisi, encode(sha256(convert_to(a, 'UTF8')), 'hex'), a)
+    on conflict (kisi) do update set ozet = excluded.ozet, acik = excluded.acik;
+  end if;
+  return jsonb_build_object('kisi', p_kisi, 'anahtar', a);
+end $$;
+
+revoke all on all tables in schema pano from public, anon, authenticated;
+revoke all on all functions in schema pano from public, anon, authenticated;
+revoke all on function public.gorev_veri(text, date) from public;
+revoke all on function public.gorev_ekle(text, date, jsonb, jsonb, int, int) from public;
+revoke all on function public.gorev_sil(text, bigint) from public;
+revoke all on function public.gorev_isaretle(text, bigint, text, text, text) from public;
+revoke all on function public.gorev_tasi(text, date) from public;
+revoke all on function public.kisi_link(text, text, boolean) from public;
+grant execute on function public.gorev_veri(text, date) to anon, authenticated;
+grant execute on function public.gorev_ekle(text, date, jsonb, jsonb, int, int) to anon, authenticated;
+grant execute on function public.gorev_sil(text, bigint) to anon, authenticated;
+grant execute on function public.gorev_isaretle(text, bigint, text, text, text) to anon, authenticated;
+grant execute on function public.gorev_tasi(text, date) to anon, authenticated;
+grant execute on function public.kisi_link(text, text, boolean) to anon, authenticated;
