@@ -289,8 +289,8 @@ footer{color:var(--soft);font-size:11px;padding:30px 0 40px}
     <div class="frow"><label for="gcHafta">Hafta (tarih)</label><input type="date" class="pick" id="gcHafta"><span class="fstate" id="gcDurum"></span></div>
     <div class="dev" id="gcCihaz"></div>
     <div class="kalan">
-      <div><label for="gc_km_e">Kalan muadil · <span class="ce">Esans</span></label><input id="gc_km_e" inputmode="numeric" data-f="km_e"></div>
-      <div><label for="gc_km_a">Kalan muadil · <span class="ca">Aroma</span></label><input id="gc_km_a" inputmode="numeric" data-f="km_a"></div>
+      <div><label for="gc_km_e">Kalan muadil · <span class="ce">Esans</span></label><input id="gc_km_e" inputmode="numeric" data-f="km_e"><div class="ipucu">Boş = önceki kalan − çalışılan</div></div>
+      <div><label for="gc_km_a">Kalan muadil · <span class="ca">Aroma</span></label><input id="gc_km_a" inputmode="numeric" data-f="km_a"><div class="ipucu">Boş = önceki kalan − çalışılan</div></div>
       <div><label for="gc_kp_e">Kalan pik · <span class="ce">Esans</span></label><input id="gc_kp_e" inputmode="numeric" data-f="kp_e"></div>
       <div><label for="gc_kp_a">Kalan pik · <span class="ca">Aroma</span></label><input id="gc_kp_a" inputmode="numeric" data-f="kp_a"></div>
     </div>
@@ -405,7 +405,7 @@ async function rpc(fn, govde) {
 }
 async function yukle() { V = await rpc('pano_veri', { k:ANAHTAR }); ROL = V.rol; indeksle(); }
 function indeksle() {
-  A = new Map(); CH = new Map();
+  A = new Map(); CH = new Map(); KM = new Map();
   for (const r of V.analiz) { if (!A.has(r.hafta)) A.set(r.hafta, new Map()); A.get(r.hafta).set(r.kisi, r); }
   for (const r of V.cihaz) CH.set(r.hafta, r);
   HAFTALAR = [...new Set([...A.keys(), ...CH.keys()])].sort().reverse();
@@ -418,7 +418,21 @@ function islem(r) { if (!r) return null; let e = 0, a = 0; for (const i of IS) {
 function tek(r, k) { return r && r[k] != null ? { t:Number(r[k]) } : null; }
 function deger(r, k) { return (k === 'olumlu' || k === 'revizyon' || k === 'sure') ? tek(r, k) : k === 'islem' ? islem(r) : m(r, k); }
 function ekip(w, k) { let e = 0, a = 0, t = 0, v = false; for (const p of KISI()) { const x = deger(sat(w, p.ad), k); if (x) { e += x.e || 0; a += x.a || 0; t += x.t; v = true; } } return v ? { e, a, t } : null; }
-function kalan(w, k) { const r = CH.get(w); if (!r) return null; const e = r[k + '_e'], a = r[k + '_a']; if (e == null && a == null) return null; return { e:e || 0, a:a || 0, t:(e || 0) + (a || 0) }; }
+function kalanGiris(w, k) { const r = CH.get(w); if (!r) return null; const e = r[k + '_e'], a = r[k + '_a']; if (e == null && a == null) return null; return { e:e || 0, a:a || 0, t:(e || 0) + (a || 0) }; }
+// Kalan muadil: girilmişse girilen değer. Girilmemişse
+//   o hafta toplam muadil girildiyse  toplam − çalışılan,
+//   değilse                            önceki haftanın kalanı − bu hafta çalışılan (esans ve aroma ayrı, en az 0).
+let KM = new Map();
+function kalanOto(w) {
+  const t = kalanGiris(w, 'tm'), c = calisilan(w) || { e:0, a:0 };
+  let b = t;
+  if (!b) { const once = HAFTALAR.find(x => x < w); b = once ? kalanMua(once) : null; }
+  if (!b) return null;
+  const e = Math.max(0, b.e - (c.e || 0)), a = Math.max(0, b.a - (c.a || 0));
+  return { e, a, t:e + a, oto:true };
+}
+function kalanMua(w) { if (KM.has(w)) return KM.get(w); const v = kalanGiris(w, 'km') || kalanOto(w); KM.set(w, v); return v; }
+function kalan(w, k) { return k === 'km' ? kalanMua(w) : kalanGiris(w, k); }
 // haftalık muadil: toplam girişten; çalışılan girişten, yoksa kişilerin çıkan muadili
 function calisilan(w) { // esans ve aroma ayrı ayrı: girilmişse giriş, boşsa kişilerin toplamı
   const r = CH.get(w), x = ekip(w, 'mua'), ge = r?.cm_e ?? null, ga = r?.cm_a ?? null;
@@ -427,6 +441,7 @@ function calisilan(w) { // esans ve aroma ayrı ayrı: girilmişse giriş, boşs
   return { e, a, t:e + a, kaynak:ge != null && ga != null ? 'giris' : 'karma' };
 }
 function muaOran(w) { const t = kalan(w, 'tm'), c = calisilan(w); return { t, c, o:t && t.t && c ? c.t / t.t : null }; }
+const KMNOT = 'Otomatik hesaplandı';
 const yuzde = v => v == null ? null : '%' + Math.round(v * 100);
 const durum = (w, no) => { const r = CH.get(w); const s = r && r.durum ? r.durum[String(no)] : null; return s === '+' || s === '-' ? s : null; };
 
@@ -524,7 +539,7 @@ function pano() {
     t.push(kutu({ lab:`Toplam işlem · ${nk} kişi`, val:c ? f0(c.t) : null, s1:eaMetin(c), s2:d.t, s2c:d.c, sicak:true })); }
   for (const [k, lab] of [['km','Kalan muadil · ekip'], ['kp','Kalan pik · ekip']]) {
     const c = kalan(w, k), p = kalan(wp, k), d = degisim(c?.t, p?.t, true);
-    t.push(kutu({ lab, val:c ? f0(c.t) : null, s1:eaMetin(c), s2:d.t, s2c:d.c }));
+    t.push(kutu({ lab, val:c ? f0(c.t) : null, s1:eaMetin(c), s2:c?.oto ? KMNOT + ' · ' + d.t : d.t, s2c:d.c }));
   }
   $('pTiles').innerHTML = t.join('');
   muaBolum(w, wp);
@@ -607,9 +622,9 @@ function muaBolum(w, wp) {
   let h = '<thead><tr><th>Hafta</th><th>Toplam</th><th>Çalışılan</th><th>Oran</th><th>Kalan muadil</th></tr></thead><tbody>';
   for (let i = win.length - 1; i >= 0; i--) { const x = win[i], o = O[i], k = kalan(x, 'km'), s = x === w ? ' class="now"' : '';
     h += `<tr${s}><td class="b">H${hno(x)} · ${et(x)}</td><td>${o.t ? f0(o.t.t) : ''}</td><td>${o.c ? f0(o.c.t) : ''}</td>`
-       + `<td class="b">${o.o == null ? '' : yuzde(o.o)}</td><td>${k ? f0(k.t) : ''}</td></tr>`; }
+       + `<td class="b">${o.o == null ? '' : yuzde(o.o)}</td><td>${k ? f0(k.t) + (k.oto ? '*' : '') : ''}</td></tr>`; }
   $('pMuaTablo').innerHTML = h + '</tbody>';
-  $('pMuaNot').textContent = `Toplam muadil veri girişindeki "Haftalık muadil" alanından gelir. Çalışılan orada boş bırakılırsa ${nk} kişinin o hafta çıkan muadili kullanılır. Boş hücre = o hafta girilmemiş.`;
+  $('pMuaNot').textContent = `Toplam muadil veri girişindeki "Haftalık muadil" alanından gelir. Çalışılan orada boş bırakılırsa ${nk} kişinin o hafta çıkan muadili kullanılır. Boş hücre = o hafta girilmemiş. * Kalan muadil girilmediği haftada hesaplanır: o hafta toplam muadil girildiyse toplam − çalışılan, girilmediyse önceki haftanın kalanı − bu hafta çalışılan.`;
 }
 
 // ------------------------------------------------------------------ KİŞİ KARNESİ
@@ -670,7 +685,7 @@ function lab() {
     kutu({ lab:'Cihaz uygunluğu · 8 hafta', val:u8 == null ? null : '%' + Math.round(u8 * 100), s1:u26 == null ? '' : 'Son 26 hafta %' + Math.round(u26 * 100), s2:ud.t, s2c:ud.c }) ];
   for (const [k, lab, sicak] of [['km','Kalan muadil', true], ['kp','Kalan pik', false]]) {
     const c = kalan(w, k), p = kalan(wp, k), d = degisim(c?.t, p?.t, true);
-    t.push(kutu({ lab, val:c ? f0(c.t) : null, s1:eaMetin(c), s2:d.t, s2c:d.c, sicak }));
+    t.push(kutu({ lab, val:c ? f0(c.t) : null, s1:eaMetin(c), s2:c?.oto ? KMNOT + ' · ' + d.t : d.t, s2c:d.c, sicak }));
   }
   for (const [k, lab] of [['mua','Çıkan muadil'], ['pik','Çıkan pik']]) {
     const c = ekip(w, k), p = ekip(wp, k), d = degisim(c?.t, p?.t, false);
@@ -792,6 +807,7 @@ function cihazDoldur(w) {
 function cmIpucu(w) { // çalışılan muadil boş bırakılırsa panoda kullanılacak değer
   const x = w ? ekip(w, 'mua') : null;
   $('gc_cm_e').placeholder = x ? f0(x.e) : ''; $('gc_cm_a').placeholder = x ? f0(x.a) : '';
+  const k = w ? kalanOto(w) : null; $('gc_km_e').placeholder = k ? f0(k.e) : ''; $('gc_km_a').placeholder = k ? f0(k.a) : '';
 }
 function cihazGetir() { const w = haftaOku('gcHafta'); $('gcHafta').dataset.son = $('gcHafta').value; cihazDoldur(w); kirliC = false; durumYaz('gcDurum', w, w && CH.has(w), 0); }
 function sayiOku(el, tur) {
